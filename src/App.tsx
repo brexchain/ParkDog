@@ -334,14 +334,17 @@ export default function App() {
         (position) => {
           const { latitude, longitude, accuracy } = position.coords;
           setUserLocation([latitude, longitude]);
+          setMapCenter([latitude, longitude]);
+          setZoom(17);
+          setActiveTab('map');
           setIsLocating(false);
           addLog(`Location locked! Dog ears up. (Acc: ${Math.round(accuracy)}m)`, 'success');
           
-          // Automatically find nearest park and "zoom" there by setting it as selected
+          // Automatically find nearest park
           let nearest: DogPark | null = null;
           let minDist = Infinity;
           parks.forEach(p => {
-            const d = Math.sqrt(Math.pow(p.lat - latitude, 2) + Math.pow(p.lng - longitude, 2));
+            const d = Math.sqrt(Math.pow(p.location[0] - latitude, 2) + Math.pow(p.location[1] - longitude, 2));
             if (d < minDist) {
               minDist = d;
               nearest = p;
@@ -380,7 +383,7 @@ export default function App() {
     let minDistance = Infinity;
 
     parks.forEach(p => {
-      const dist = Math.sqrt(Math.pow(p.lat - userLocation[0], 2) + Math.pow(p.lng - userLocation[1], 2));
+      const dist = Math.sqrt(Math.pow(p.location[0] - userLocation[0], 2) + Math.pow(p.location[1] - userLocation[1], 2));
       if (dist < minDistance) {
         minDistance = dist;
         nearestPark = p;

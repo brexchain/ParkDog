@@ -311,6 +311,15 @@ export default function ParkDetails({
       <div className="px-8 pb-6 border-b border-emerald-100/30 flex justify-between items-start">
         <div>
           <h2 className="text-3xl font-black text-emerald-900 font-display tracking-tight leading-none mb-1">{park.name}</h2>
+          {!isCheckedInHere && user && (
+            <button 
+              onClick={handleCheckIn}
+              className="mt-2 mb-2 text-[10px] font-black uppercase tracking-widest text-white bg-emerald-600 px-4 py-2 rounded-xl shadow-lg shadow-emerald-200 active:scale-95 transition-all flex items-center gap-2"
+            >
+              <CheckCircle2 className="w-3 h-3" />
+              Quick Check-in
+            </button>
+          )}
           <div className="flex items-center text-[10px] font-black uppercase tracking-widest text-emerald-700 opacity-60">
             <MapPin className="w-3 h-3 mr-1" />
             {park.description}

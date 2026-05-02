@@ -42,24 +42,45 @@ async function startServer() {
         console.warn('[OGD] API returned zero features');
       }
 
-      const parks = features.map((feature: any) => {
+      // Grouping logic for park names
+      const nameCounts: Record<string, number> = {};
+      const processedParks = features.map((feature: any) => {
         const [lng, lat] = feature.geometry.coordinates;
         const properties = feature.properties || {};
-        const name = properties.BEZEICHNUNG || 'Dog Park';
+        const rawName = properties.BEZEICHNUNG || 'Dog Park';
         const address = properties.ADRESSE || '';
         
+        // Clean the name: remove "Hundezone", "Hundeauslaufplatz", district info like (21., ...)
+        let cleanName = rawName
+          .replace(/Hundezone/gi, '')
+          .replace(/Hundeauslaufplatz/gi, '')
+          .replace(/\(\d+\.?\s*,?\s*.*?\)/g, '') // Remove (21., ...)
+          .replace(/\d+\.?\s+Bezirk/gi, '') // Remove 21. Bezirk
+          .trim();
+
+        if (!cleanName) cleanName = 'Vienna Dog Park';
+
+        return {
+          id: feature.id,
+          rawName,
+          cleanName,
+          address,
+          location: [lat, lng] as [number, number]
+        };
+      });
+
+      const parks = processedParks.map((p: any) => {
+        nameCounts[p.cleanName] = (nameCounts[p.cleanName] || 0) + 1;
+        const count = nameCounts[p.cleanName];
+        const finalName = count > 1 ? `${p.cleanName} ${count}` : p.cleanName;
+
         // Comprehensive District Detection
-        // 1. Matches "(21., ...)" or "21." or "21,"
-        // 2. Matches Zip codes like 1010, 1210
         let district = null;
-        
-        // Try name first for "(21.," or "21." pattern
-        const nameMatch = name.match(/(\d+)\s*[\.,]/);
+        const nameMatch = p.rawName.match(/(\d+)\s*[\.,]/);
         if (nameMatch) {
           district = nameMatch[1];
         } else {
-          // Try address for zip code
-          const addrMatch = address.match(/(\d{4})/);
+          const addrMatch = p.address.match(/(\d{4})/);
           if (addrMatch) {
             const zip = addrMatch[1];
             if (zip.startsWith('1')) {
@@ -68,16 +89,15 @@ async function startServer() {
           }
         }
 
-        // Clean up district (e.g., "01" -> "1")
         if (district && district.startsWith('0')) {
           district = district.substring(1);
         }
 
         return {
-          id: feature.id,
-          name: name,
-          description: address || 'Vienna Dog Park',
-          location: [lat, lng],
+          id: p.id,
+          name: finalName,
+          description: p.address || 'Vienna Dog Park',
+          location: p.location,
           district: district || 'Other'
         };
       });
