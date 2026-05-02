@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information including dog details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "dogName": { "type": "string" },
+        "breed": { "type": "string" },
+        "temperament": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName"]
+    },
+    "CheckIn": {
+      "title": "CheckIn",
+      "description": "A record of a user being at a specific park.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "dogName": { "type": "string" },
+        "breed": { "type": "string" },
+        "temperament": { "type": "string" },
+        "parkId": { "type": "string" },
+        "parkName": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "phoneNumber": { "type": "string" },
+        "duration": { "type": "number" },
+        "status": { "type": "string" }
+      },
+      "required": ["userId", "parkId", "timestamp"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A chat message within a park's context.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "text": { "type": "string" },
+        "parkId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "text", "parkId", "timestamp"]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "description": "A future visit to a dog park.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "dogName": { "type": "string" },
+        "breed": { "type": "string" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "duration": { "type": "number" },
+        "parkId": { "type": "string" }
+      },
+      "required": ["userId", "startTime", "parkId"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "A connection between two users.",
+      "type": "object",
+      "properties": {
+        "uids": { "type": "array" },
+        "status": { "type": "string" },
+        "requesterId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uids", "status", "requesterId", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Profiles for users."
+    },
+    "/parks/{parkId}/checkins/{checkInId}": {
+      "schema": "CheckIn",
+      "description": "Active check-ins for a specific park."
+    },
+    "/parks/{parkId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Chat messages for a specific park."
+    },
+    "/parks/{parkId}/schedules/{scheduleId}": {
+      "schema": "Schedule",
+      "description": "Planned future visits."
+    },
+    "/activeCheckins/{userId}": {
+      "schema": "CheckIn",
+      "description": "A global reference to the user's current active check-in."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": "Friendship",
+      "description": "Mutual or pending connections between users."
+    }
+  }
+}

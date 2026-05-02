@@ -1,0 +1,6 @@
+{
+  "name": "Vienna Dog Parks",
+  "description": "Real-time social app for dog owners in Vienna. Find Dog Parks, check in with your pup, and chat with other owners in the park.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["Real-time Chat", "Map Integration", "Check-ins"]
+}
