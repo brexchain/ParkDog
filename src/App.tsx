@@ -694,9 +694,9 @@ export default function App() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              className="absolute inset-0 bg-emerald-50 p-6 pt-12 flex flex-col items-center"
+              className="absolute inset-0 bg-emerald-50 p-6 pt-12 flex flex-col items-center overflow-y-auto pb-40"
             >
-              <div className="w-full flex justify-between items-center mb-12">
+              <div className="w-full flex justify-between items-center mb-8 shrink-0">
                 <h2 className="text-4xl font-black text-emerald-900 font-display">Dog Tag</h2>
                 {user && (
                   <button onClick={() => signOut(auth)} className="p-3 bg-red-50 text-red-500 rounded-2xl hover:bg-red-500 hover:text-white transition-colors group">
@@ -706,46 +706,96 @@ export default function App() {
               </div>
 
               {!user ? (
-                <div className="flex-1 flex flex-col items-center justify-center text-center">
-                  <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm"><UserIcon className="w-10 h-10 text-emerald-200" /></div>
-                  <button onClick={handleLogin} className="px-12 py-5 bg-emerald-600 text-white font-black rounded-full shadow-lg mb-8">Login with Google</button>
+                <div className="w-full max-w-sm flex flex-col items-center shrink-0">
+                  <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm shrink-0"><UserIcon className="w-10 h-10 text-emerald-200" /></div>
+                  <button onClick={handleLogin} className="w-full py-5 bg-emerald-600 text-white font-black rounded-[2rem] shadow-lg mb-8 active:scale-95 transition-transform shrink-0">Login with Google</button>
                   
-                  <div className="bg-emerald-900/5 p-6 rounded-[2.5rem] border border-emerald-900/10 max-w-xs">
-                    <div className="flex items-center gap-3 mb-4">
-                      <Info className="w-5 h-5 text-emerald-700" />
+                  <div className="w-full bg-emerald-900/5 p-6 rounded-[2.5rem] border border-emerald-900/10 mb-8 overflow-hidden">
+                    <div className="flex items-center gap-3 mb-6">
+                      <div className="p-2 bg-emerald-100 rounded-xl text-emerald-700">
+                        <Terminal className="w-5 h-5" />
+                      </div>
                       <h4 className="font-black text-emerald-900 text-[10px] uppercase tracking-widest">Self-Hosting Guide</h4>
                     </div>
-                    <div className="space-y-3">
+                    <div className="space-y-6">
+                      <div className="flex gap-3">
+                        <div className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center flex-shrink-0">0</div>
+                        <div className="text-[10px] font-bold text-emerald-800/60 text-left leading-relaxed">
+                          <span className="text-emerald-900 font-black">Create Firestore:</span>
+                          <p className="mt-1">In Firebase Console, go to <b>Firestore Database</b> & click <b>Create Database</b>. Use "Start in test mode".</p>
+                        </div>
+                      </div>
                       <div className="flex gap-3">
                         <div className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center flex-shrink-0">1</div>
                         <div className="text-[10px] font-bold text-emerald-800/60 text-left leading-relaxed">
                           <span className="text-emerald-900 font-black">Authorized Domains:</span>
                           <p className="mt-1">
-                            Add <code className="bg-white px-1 rounded">park-dog.vercel.app</code> in:
+                            Mobile: Click ☰ → Product categories → <b>Build</b> (or All Products) → <b>Authentication</b>.
                           </p>
+                          <p className="mt-1">
+                            Then Settings → Authorized Domains → Add <code className="bg-white px-1 rounded">{window.location.hostname}</code>
+                          </p>
+                          <button 
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(window.location.hostname);
+                                addLog('Domain copied! Paste this in Firebase Auth Settings.', 'success');
+                              } catch (e) {
+                                addLog('Copy failed.', 'error');
+                              }
+                            }}
+                            className="mt-2 text-emerald-600 underline font-black block text-left"
+                          >
+                            Copy Domain ⎘
+                          </button>
                           <a 
                             href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="text-emerald-600 underline font-black block mt-1"
+                            className="text-emerald-600 underline font-black block mt-2"
                           >
-                            Firebase Console → Auth Settings
+                            Open Auth Settings ↗
                           </a>
                         </div>
                       </div>
                       <div className="flex gap-3">
                         <div className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center flex-shrink-0">2</div>
-                        <p className="text-[10px] font-bold text-emerald-800/60 text-left leading-relaxed">
-                          <span className="text-emerald-900 font-black">API Routes:</span> We've added Vercel Serverless Functions. Redeploy to activate them.
-                        </p>
+                        <div className="text-[10px] font-bold text-emerald-800/60 text-left leading-relaxed">
+                          <span className="text-emerald-900 font-black">Firestore Rules:</span>
+                          <p className="mt-1">Go to <b>Firestore Database</b> → <b>Rules</b> tab. Replace the content with the code below and click <b>Publish</b>.</p>
+                          <button 
+                            onClick={async () => {
+                              try {
+                                const rulesResponse = await fetch('/firestore.rules');
+                                const rulesText = await rulesResponse.text();
+                                await navigator.clipboard.writeText(rulesText);
+                                addLog('Rules copied to clipboard!', 'success');
+                              } catch (e) {
+                                addLog('Copy failed. Open /firestore.rules file in editor.', 'error');
+                              }
+                            }}
+                            className="mt-2 text-emerald-600 underline font-black block text-left"
+                          >
+                            Copy Rules to Clipboard ⎘
+                          </button>
+                        </div>
                       </div>
                       <div className="flex gap-3">
                         <div className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center flex-shrink-0">3</div>
                         <p className="text-[10px] font-bold text-emerald-800/60 text-left leading-relaxed">
-                          <span className="text-emerald-900 font-black">Env Vars:</span> Add these keys to Vercel:
+                          <span className="text-emerald-900 font-black">Enable Google:</span> In Auth → <b>Sign-in method</b>, click <b>Add new provider</b> and select <b>Google</b>.
                         </p>
                       </div>
-                      <div className="mt-2 bg-white/50 p-3 rounded-xl border border-white font-mono text-[8px] overflow-x-auto whitespace-pre text-left">
+                      <div className="flex gap-3">
+                        <div className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center flex-shrink-0">4</div>
+                        <div className="text-[10px] font-bold text-emerald-800/60 text-left leading-relaxed">
+                          <span className="text-emerald-900 font-black">Vercel Setup:</span>
+                          <p className="mt-1">1. Go to <b>Project Settings</b> → <b>Environment Variables</b>.</p>
+                          <p className="mt-1">2. Add the keys below one by one.</p>
+                          <p className="mt-1">3. Go to <b>Deployments</b> → Click <b>...</b> → <b>Redeploy</b>.</p>
+                        </div>
+                      </div>
+                      <div className="mt-2 bg-black/90 p-3 rounded-xl border border-white/20 font-mono text-[8px] text-emerald-400 overflow-x-auto whitespace-pre text-left">
                         {`VITE_FIREBASE_API_KEY=${firebaseConfig.apiKey}\n`}
                         {`VITE_FIREBASE_AUTH_DOMAIN=${firebaseConfig.authDomain}\n`}
                         {`VITE_FIREBASE_PROJECT_ID=${firebaseConfig.projectId}\n`}
@@ -754,6 +804,30 @@ export default function App() {
                         {`VITE_FIREBASE_APP_ID=${firebaseConfig.appId}\n`}
                         {`VITE_FIREBASE_DATABASE_ID=${firebaseConfig.firestoreDatabaseId}`}
                       </div>
+                      <button 
+                        onClick={async () => {
+                          addLog('Checking Firebase configuration...', 'info');
+                          try {
+                            const { doc, getDocFromServer } = await import('firebase/firestore');
+                            const { db } = await import('./lib/firebase');
+                            await getDocFromServer(doc(db, 'test', 'connection'));
+                            addLog('Firebase Connection: SUCCESS!', 'success');
+                          } catch (e: any) {
+                            addLog(`Connection Failed: ${e.message}`, 'error');
+                            if (e.message.includes('permission-denied')) {
+                              addLog('Database exists but access denied. Check Firestore Rules!', 'info');
+                            } else if (e.message.includes('not-found')) {
+                              addLog('Database exists! Connection works.', 'success');
+                            } else {
+                              addLog('Ensure you clicked "Create Database" in Firebase Console.', 'info');
+                            }
+                          }
+                        }}
+                        className="w-full py-3 bg-emerald-900 text-white font-black rounded-2xl text-[10px] uppercase shadow-lg flex items-center justify-center gap-2"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                        Test Live Connection
+                      </button>
                     </div>
                   </div>
                 </div>
