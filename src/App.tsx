@@ -22,6 +22,7 @@ import {
   collectionGroup
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from './lib/firebase';
+import firebaseConfig from './lib/firebaseConfig';
 import { fetchDogParks, fetchWaterFountains } from './services/viennaData';
 import { DogPark, UserProfile, CheckIn, WaterFountain } from './types';
 import Map from './components/Map';
@@ -127,8 +128,11 @@ export default function App() {
     );
     const unsubscribeSchedules = onSnapshot(q, (snapshot) => {
       setGlobalSchedules(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-    }, (error) => {
+    }, (error: any) => {
       console.error("Global Schedule Error:", error);
+      if (error.code === 'resource-exhausted') {
+        addLog('Firestore Quota Exceeded (Daily Free Tier). Try again tomorrow!', 'error');
+      }
     });
     return () => unsubscribeSchedules();
   }, []);
@@ -291,8 +295,17 @@ export default function App() {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Login error:', error);
+      if (error.code === 'auth/unauthorized-domain') {
+        addLog('Login Failed: Domain not authorized. Add your Vercel URL to "Authorized Domains" in Firebase console.', 'error');
+      } else if (error.code === 'auth/operation-not-allowed') {
+        addLog('Login Failed: Google provider not enabled. Enable it in Firebase Console > Authentication > Sign-in method.', 'error');
+      } else if (error.code === 'auth/popup-closed-by-user') {
+        addLog('Login Cancelled: Popup closed.', 'info');
+      } else {
+        addLog(`Login Failed: ${error.message}`, 'error');
+      }
     }
   };
 
@@ -695,7 +708,54 @@ export default function App() {
               {!user ? (
                 <div className="flex-1 flex flex-col items-center justify-center text-center">
                   <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm"><UserIcon className="w-10 h-10 text-emerald-200" /></div>
-                  <button onClick={handleLogin} className="px-12 py-5 bg-emerald-600 text-white font-black rounded-full shadow-lg">Login with Google</button>
+                  <button onClick={handleLogin} className="px-12 py-5 bg-emerald-600 text-white font-black rounded-full shadow-lg mb-8">Login with Google</button>
+                  
+                  <div className="bg-emerald-900/5 p-6 rounded-[2.5rem] border border-emerald-900/10 max-w-xs">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Info className="w-5 h-5 text-emerald-700" />
+                      <h4 className="font-black text-emerald-900 text-[10px] uppercase tracking-widest">Self-Hosting Guide</h4>
+                    </div>
+                    <div className="space-y-3">
+                      <div className="flex gap-3">
+                        <div className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center flex-shrink-0">1</div>
+                        <div className="text-[10px] font-bold text-emerald-800/60 text-left leading-relaxed">
+                          <span className="text-emerald-900 font-black">Authorized Domains:</span>
+                          <p className="mt-1">
+                            Add <code className="bg-white px-1 rounded">park-dog.vercel.app</code> in:
+                          </p>
+                          <a 
+                            href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-emerald-600 underline font-black block mt-1"
+                          >
+                            Firebase Console → Auth Settings
+                          </a>
+                        </div>
+                      </div>
+                      <div className="flex gap-3">
+                        <div className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center flex-shrink-0">2</div>
+                        <p className="text-[10px] font-bold text-emerald-800/60 text-left leading-relaxed">
+                          <span className="text-emerald-900 font-black">API Routes:</span> We've added Vercel Serverless Functions. Redeploy to activate them.
+                        </p>
+                      </div>
+                      <div className="flex gap-3">
+                        <div className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center flex-shrink-0">3</div>
+                        <p className="text-[10px] font-bold text-emerald-800/60 text-left leading-relaxed">
+                          <span className="text-emerald-900 font-black">Env Vars:</span> Add these keys to Vercel:
+                        </p>
+                      </div>
+                      <div className="mt-2 bg-white/50 p-3 rounded-xl border border-white font-mono text-[8px] overflow-x-auto whitespace-pre text-left">
+                        {`VITE_FIREBASE_API_KEY=${firebaseConfig.apiKey}\n`}
+                        {`VITE_FIREBASE_AUTH_DOMAIN=${firebaseConfig.authDomain}\n`}
+                        {`VITE_FIREBASE_PROJECT_ID=${firebaseConfig.projectId}\n`}
+                        {`VITE_FIREBASE_STORAGE_BUCKET=${firebaseConfig.storageBucket}\n`}
+                        {`VITE_FIREBASE_MESSAGING_SENDER_ID=${firebaseConfig.messagingSenderId}\n`}
+                        {`VITE_FIREBASE_APP_ID=${firebaseConfig.appId}\n`}
+                        {`VITE_FIREBASE_DATABASE_ID=${firebaseConfig.firestoreDatabaseId}`}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div className="w-full space-y-6">
@@ -765,7 +825,7 @@ export default function App() {
                   </div>
 
                   {user && (
-                    <div className="space-y-4">
+                    <div className="space-y-4 pt-8">
                       <div className="flex items-center justify-between px-1">
                         <h3 className="text-[10px] font-black text-emerald-800/40 uppercase tracking-[0.2em]">The Pack ({friendships.filter(f => f.status === 'accepted').length})</h3>
                         <Users className="w-3 h-3 text-emerald-400" />

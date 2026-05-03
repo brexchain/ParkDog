@@ -1,10 +1,10 @@
 {
-  "projectId": "gen-lang-client-0180595440",
-  "appId": "1:1033048859943:web:398b855fda9b20e9ab3502",
-  "apiKey": "AIzaSyAqEAJd7lFHR1HX2ArRpNfJkzkvvazhkhY",
-  "authDomain": "gen-lang-client-0180595440.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-87a1b1ec-bca3-4462-90a4-d8d399f58b18",
-  "storageBucket": "gen-lang-client-0180595440.firebasestorage.app",
-  "messagingSenderId": "1033048859943",
+  "projectId": "park-dog-be2fa",
+  "appId": "1:388277469723:web:98cd5e65fcbef320832ebe",
+  "apiKey": "AIzaSyCOohZ7th19rqISV3CJvb9u268842Zjtxs",
+  "authDomain": "park-dog-be2fa.firebaseapp.com",
+  "storageBucket": "park-dog-be2fa.firebasestorage.app",
+  "messagingSenderId": "388277469723",
+  "firestoreDatabaseId": "(default)",
   "measurementId": ""
 }
